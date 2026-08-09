@@ -31,6 +31,7 @@ import {
   laserPointerToolIcon,
   drawShapeToolIcon,
   bucketFillIcon,
+  brainIcon,
   mermaidLogoIcon,
   MagicIcon,
 } from "./icons";
@@ -78,6 +79,7 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
   const laserToolSelected = activeTool.type === "laser";
   const embeddableToolSelected = activeTool.type === "embeddable";
   const bucketFillToolSelected = activeTool.type === "bucketfill";
+  const knowledgeNodeToolSelected = activeTool.type === "knowledgeNode";
 
   const { TTDDialogTriggerTunnel } = useTunnels();
 
@@ -118,6 +120,7 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
       "embeddable",
       "laser",
       "bucketfill",
+      "knowledgeNode",
       "magicframe",
     ] as const
   ).filter((tool) => {
@@ -143,6 +146,8 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
       ? laserPointerToolIcon
       : activeTool.type === "bucketfill"
       ? bucketFillIcon
+      : activeTool.type === "knowledgeNode"
+      ? brainIcon
       : activeTool.type === "magicframe"
       ? MagicIcon
       : DotsIcon
@@ -318,6 +323,15 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
             disabled={isToolButtonDisabled(app, "laser")}
           >
             {t("toolBar.laser")}
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            onSelect={() => app.setActiveTool({ type: "knowledgeNode" })}
+            icon={brainIcon}
+            data-testid="toolbar-knowledgeNode"
+            selected={knowledgeNodeToolSelected}
+            disabled={isToolButtonDisabled(app, "knowledgeNode")}
+          >
+            {t("toolBar.knowledgeNode")}
           </DropdownMenu.Item>
           <DropdownMenu.Item
             onSelect={() => app.setActiveTool({ type: "bucketfill" })}

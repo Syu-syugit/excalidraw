@@ -15,6 +15,7 @@ import { mutateElement } from "@excalidraw/element";
 import { showSelectedShapeActions } from "@excalidraw/element";
 
 import { ShapeCache } from "@excalidraw/element";
+import { getBoundTextElement } from "@excalidraw/element";
 
 import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
@@ -25,6 +26,7 @@ import { UIAppStateContext } from "../context/ui-appState";
 import { useAtom, useAtomValue } from "../editor-jotai";
 
 import { t } from "../i18n";
+import { isKnowledgeNodeElement } from "../knowledgeNode";
 import { getScrollToContentState } from "../scene";
 
 import { SelectedShapeActions, CompactShapeActions } from "./Actions";
@@ -54,6 +56,7 @@ import { ImageExportDialog } from "./ImageExportDialog";
 import { Island } from "./Island";
 import { JSONExportDialog } from "./JSONExportDialog";
 import { LaserPointerButton } from "./LaserPointerButton";
+import { KnowledgeNodePanel } from "./KnowledgeNodePanel";
 import { Toast } from "./Toast";
 import { Toolbar } from "./Toolbar";
 import {
@@ -191,6 +194,19 @@ const LayerUI = ({
   const TunnelsJotaiProvider = tunnels.tunnelsJotai.Provider;
 
   const [eyeDropperState, setEyeDropperState] = useAtom(activeEyeDropperAtom);
+
+  const openDialog = appState.openDialog;
+  const knowledgeNodeCandidate =
+    openDialog?.name === "knowledgeNode"
+      ? elements.find((element) => element.id === openDialog.sourceElementId)
+      : null;
+  const knowledgeNodeElement = isKnowledgeNodeElement(knowledgeNodeCandidate)
+    ? knowledgeNodeCandidate
+    : null;
+  const knowledgeNodeTitle = knowledgeNodeElement
+    ? getBoundTextElement(knowledgeNodeElement, arrayToMap(elements))
+        ?.originalText || t("knowledgeNode.untitled")
+    : t("knowledgeNode.untitled");
 
   const renderJSONExportDialog = () => {
     if (!UIOptions.canvasActions.export) {
@@ -562,6 +578,20 @@ const LayerUI = ({
           onClose={() => {
             setAppState({ openDialog: null });
           }}
+        />
+      )}
+      {defaultUIEnabled && knowledgeNodeElement && (
+        <KnowledgeNodePanel
+          title={knowledgeNodeTitle}
+          content={knowledgeNodeElement.customData.knowledgeNode.content}
+          onContentChange={(content, capture) =>
+            app.updateKnowledgeNodeContent(
+              knowledgeNodeElement.id,
+              content,
+              capture,
+            )
+          }
+          onClose={() => setAppState({ openDialog: null })}
         />
       )}
       <ActiveConfirmDialog />

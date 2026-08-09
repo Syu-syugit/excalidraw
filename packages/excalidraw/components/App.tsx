@@ -423,6 +423,10 @@ import { LassoTrail } from "../lasso";
 import { EraserTrail } from "../eraser";
 import { getShortcutKey } from "../shortcut";
 import { tryParseSpreadsheet } from "../charts";
+import {
+  createKnowledgeNodeCustomData,
+  isKnowledgeNodeElement,
+} from "../knowledgeNode";
 
 import ConvertElementTypePopup, {
   getConversionTypeFromElements,
@@ -6076,6 +6080,34 @@ class App extends React.Component<AppProps, AppState> {
     this.setState({ openDialog: dialogType });
   };
 
+  updateKnowledgeNodeContent = (
+    sourceElementId: ExcalidrawElement["id"],
+    content: string,
+    capture: boolean,
+  ) => {
+    const element = this.scene.getNonDeletedElement(sourceElementId);
+    if (
+      !isKnowledgeNodeElement(element) ||
+      element.customData.knowledgeNode.content === content
+    ) {
+      return;
+    }
+
+    if (capture) {
+      this.store.scheduleCapture();
+    }
+
+    this.scene.mutateElement(element, {
+      customData: {
+        ...element.customData,
+        knowledgeNode: {
+          ...element.customData.knowledgeNode,
+          content,
+        },
+      },
+    });
+  };
+
   /**
    * returns whether user is making a gesture with >= 2 fingers (points)
    * on o touch screen (not on a trackpad). Currently only relates to Darwin
@@ -6999,6 +7031,23 @@ class App extends React.Component<AppProps, AppState> {
       event,
       this.state,
     );
+
+    const doubleClickedElement = this.getElementAtPosition(sceneX, sceneY);
+    const knowledgeNode = isKnowledgeNodeElement(doubleClickedElement)
+      ? doubleClickedElement
+      : isTextElement(doubleClickedElement) && doubleClickedElement.containerId
+      ? this.scene.getNonDeletedElement(doubleClickedElement.containerId)
+      : null;
+
+    if (isKnowledgeNodeElement(knowledgeNode)) {
+      this.setState({
+        openDialog: {
+          name: "knowledgeNode",
+          sourceElementId: knowledgeNode.id,
+        },
+      });
+      return;
+    }
 
     if (selectedElements.length === 1 && isLinearElement(selectedElements[0])) {
       const selectedLinearElement: ExcalidrawLinearElement =
@@ -8753,6 +8802,12 @@ class App extends React.Component<AppProps, AppState> {
       // mode this branch is unreachable:
       // `handleCanvasPanUsingWheelOrSpaceDrag` swallows the pointer-down.
       this.bucketFill.handlePointerDown(scenePointer);
+    } else if (this.state.activeTool.type === TOOL_TYPE.knowledgeNode) {
+      this.createGenericElementOnPointerDown(
+        "rectangle",
+        pointerDownState,
+        createKnowledgeNodeCustomData(),
+      );
     } else if (
       this.state.activeTool.type !== "eraser" &&
       this.state.activeTool.type !== "hand" &&
@@ -10315,6 +10370,7 @@ class App extends React.Component<AppProps, AppState> {
   private createGenericElementOnPointerDown = (
     elementType: ExcalidrawGenericElement["type"] | "embeddable",
     pointerDownState: PointerDownState,
+    customData?: ExcalidrawElement["customData"],
   ): void => {
     const [gridX, gridY] = getGridPoint(
       pointerDownState.origin.x,
@@ -10354,6 +10410,7 @@ class App extends React.Component<AppProps, AppState> {
       element = newElement({
         type: elementType,
         ...baseElementAttributes,
+        customData,
       });
     }
 
@@ -12396,6 +12453,25 @@ class App extends React.Component<AppProps, AppState> {
         return;
       }
 
+      const startKnowledgeNodeTitleEditing = () => {
+        if (
+          activeTool.type !== TOOL_TYPE.knowledgeNode ||
+          !isKnowledgeNodeElement(newElement)
+        ) {
+          return;
+        }
+
+        const center = getContainerCenter(
+          newElement,
+          this.scene.getNonDeletedElementsMap(),
+        );
+        this.startTextEditing({
+          sceneX: center.x,
+          sceneY: center.y,
+          container: newElement,
+        });
+      };
+
       if (
         !this.isToolLocked() &&
         activeTool.type !== "freedraw" &&
@@ -12415,13 +12491,19 @@ class App extends React.Component<AppProps, AppState> {
             }),
           },
           // reset once the tool revert has settled
-          () => this.cursor.reset(),
+          () => {
+            this.cursor.reset();
+            startKnowledgeNodeTitleEditing();
+          },
         );
       } else {
-        this.setState({
-          newElement: null,
-          suggestedBinding: null,
-        });
+        this.setState(
+          {
+            newElement: null,
+            suggestedBinding: null,
+          },
+          startKnowledgeNodeTitleEditing,
+        );
       }
     });
   }

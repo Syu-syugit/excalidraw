@@ -224,6 +224,7 @@ export const AllowedExcalidrawActiveTools: Record<
   autoshape: false,
   magicframe: false,
   bucketfill: true,
+  knowledgeNode: true,
 };
 
 export type RestoredDataState = {

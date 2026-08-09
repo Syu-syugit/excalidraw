@@ -332,10 +332,17 @@
     "embeddable": "嵌入网页",
     "laser": "激光笔",
     "autoshape": "",
+    "knowledgeNode": "知识节点",
     "hand": "抓手（平移工具）",
     "extraTools": "更多工具",
     "mermaidToExcalidraw": "Mermaid 至 Excalidraw",
     "convertElementType": "切换形状种类"
+  },
+  "knowledgeNode": {
+    "panelTitle": "知识节点",
+    "untitled": "未命名知识节点",
+    "descriptionLabel": "说明",
+    "descriptionPlaceholder": "为这个知识节点添加说明……"
   },
   "element": {
     "rectangle": "矩形",

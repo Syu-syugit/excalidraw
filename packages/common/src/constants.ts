@@ -501,6 +501,7 @@ export const TOOL_TYPE = {
   laser: "laser",
   autoshape: "autoshape",
   bucketfill: "bucketfill",
+  knowledgeNode: "knowledgeNode",
 } as const;
 
 export const EDITOR_LS_KEYS = {

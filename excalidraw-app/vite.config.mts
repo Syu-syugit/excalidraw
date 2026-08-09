@@ -1,4 +1,5 @@
 import path from "path";
+
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import svgrPlugin from "vite-plugin-svgr";
@@ -7,12 +8,25 @@ import { VitePWA } from "vite-plugin-pwa";
 import checker from "vite-plugin-checker";
 import { createHtmlPlugin } from "vite-plugin-html";
 import Sitemap from "vite-plugin-sitemap";
+
 import { woff2BrowserPlugin } from "../scripts/woff2/woff2-vite-plugins";
+
 export default defineConfig(({ mode }) => {
   // To load .env variables
   const envVars = loadEnv(mode, `../`);
+  const configuredBasePath =
+    process.env.VITE_APP_BASE_PATH || envVars.VITE_APP_BASE_PATH || "/";
+  const basePath =
+    configuredBasePath === "/"
+      ? "/"
+      : `/${configuredBasePath.replace(/^\/+|\/+$/g, "")}/`;
+  const siteUrl =
+    process.env.VITE_APP_SITE_URL ||
+    envVars.VITE_APP_SITE_URL ||
+    "https://excalidraw.com";
   // https://vitejs.dev/config/
   return {
+    base: basePath,
     server: {
       port: Number(envVars.VITE_APP_PORT || 3000),
       // open the browser
@@ -133,12 +147,25 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       Sitemap({
-        hostname: "https://excalidraw.com",
+        hostname: siteUrl,
+        basePath: basePath === "/" ? "" : basePath.slice(0, -1),
         outDir: "build",
         changefreq: "monthly",
         // its static in public folder
         generateRobotsTxt: false,
       }),
+      {
+        name: "github-pages-base-path",
+        enforce: "post",
+        transformIndexHtml(html) {
+          return html
+            .replace('href="/sitemap.xml"', `href="${basePath}sitemap.xml"`)
+            .replace(
+              /(window\.EXCALIDRAW_ASSET_PATH\s*=\s*\[[\s\S]*?,\s*)"\/"/,
+              `$1"${basePath}"`,
+            );
+        },
+      },
       woff2BrowserPlugin(),
       react(),
       checker({
@@ -232,41 +259,42 @@ export default defineConfig(({ mode }) => {
             "Excalidraw is a whiteboard tool that lets you easily sketch diagrams that have a hand-drawn feel to them.",
           icons: [
             {
-              src: "android-chrome-192x192.png",
+              src: `${basePath}android-chrome-192x192.png`,
               sizes: "192x192",
               type: "image/png",
             },
             {
-              src: "apple-touch-icon.png",
+              src: `${basePath}apple-touch-icon.png`,
               type: "image/png",
               sizes: "180x180",
             },
             {
-              src: "favicon-32x32.png",
+              src: `${basePath}favicon-32x32.png`,
               sizes: "32x32",
               type: "image/png",
             },
             {
-              src: "favicon-16x16.png",
+              src: `${basePath}favicon-16x16.png`,
               sizes: "16x16",
               type: "image/png",
             },
           ],
-          start_url: "/",
-          id: "excalidraw",
+          start_url: basePath,
+          scope: basePath,
+          id: basePath,
           display: "standalone",
           theme_color: "#121212",
           background_color: "#ffffff",
           file_handlers: [
             {
-              action: "/",
+              action: basePath,
               accept: {
                 "application/vnd.excalidraw+json": [".excalidraw"],
               },
             },
           ],
           share_target: {
-            action: "/web-share-target",
+            action: `${basePath}web-share-target`,
             method: "POST",
             enctype: "multipart/form-data",
             params: {
@@ -284,32 +312,32 @@ export default defineConfig(({ mode }) => {
           },
           screenshots: [
             {
-              src: "/screenshots/virtual-whiteboard.png",
+              src: `${basePath}screenshots/virtual-whiteboard.png`,
               type: "image/png",
               sizes: "462x945",
             },
             {
-              src: "/screenshots/wireframe.png",
+              src: `${basePath}screenshots/wireframe.png`,
               type: "image/png",
               sizes: "462x945",
             },
             {
-              src: "/screenshots/illustration.png",
+              src: `${basePath}screenshots/illustration.png`,
               type: "image/png",
               sizes: "462x945",
             },
             {
-              src: "/screenshots/shapes.png",
+              src: `${basePath}screenshots/shapes.png`,
               type: "image/png",
               sizes: "462x945",
             },
             {
-              src: "/screenshots/collaboration.png",
+              src: `${basePath}screenshots/collaboration.png`,
               type: "image/png",
               sizes: "462x945",
             },
             {
-              src: "/screenshots/export.png",
+              src: `${basePath}screenshots/export.png`,
               type: "image/png",
               sizes: "462x945",
             },

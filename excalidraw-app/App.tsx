@@ -282,7 +282,11 @@ const initializeScene = async (opts: {
       }
       scene.scrollToContent = true;
       if (!roomLinkData) {
-        window.history.replaceState({}, APP_NAME, window.location.origin);
+        window.history.replaceState(
+          {},
+          APP_NAME,
+          new URL(import.meta.env.BASE_URL, window.location.origin).href,
+        );
       }
     } else {
       // https://github.com/excalidraw/excalidraw/issues/1919
@@ -299,10 +303,18 @@ const initializeScene = async (opts: {
       }
 
       roomLinkData = null;
-      window.history.replaceState({}, APP_NAME, window.location.origin);
+      window.history.replaceState(
+        {},
+        APP_NAME,
+        new URL(import.meta.env.BASE_URL, window.location.origin).href,
+      );
     }
   } else if (externalUrlMatch) {
-    window.history.replaceState({}, APP_NAME, window.location.origin);
+    window.history.replaceState(
+      {},
+      APP_NAME,
+      new URL(import.meta.env.BASE_URL, window.location.origin).href,
+    );
 
     const url = externalUrlMatch[1];
     try {

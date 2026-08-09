@@ -334,10 +334,17 @@
     "laser": "Laser pointer",
     "autoshape": "Draw to shape",
     "bucketfill": "Bucket fill",
+    "knowledgeNode": "Knowledge node",
     "hand": "Hand (panning tool)",
     "extraTools": "More tools",
     "mermaidToExcalidraw": "Mermaid to Excalidraw",
     "convertElementType": "Toggle shape type"
+  },
+  "knowledgeNode": {
+    "panelTitle": "Knowledge node",
+    "untitled": "Untitled knowledge node",
+    "descriptionLabel": "Explanation",
+    "descriptionPlaceholder": "Add an explanation for this knowledge node..."
   },
   "bucketfill": {
     "noRegion": "Couldn't find an enclosed region to fill here.",

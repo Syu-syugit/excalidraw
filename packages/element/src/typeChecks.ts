@@ -405,7 +405,8 @@ export const isEligibleFrameChildType = (type: ElementOrToolType) => {
     case "text":
     case "image":
     case "frame":
-    case "embeddable": {
+    case "embeddable":
+    case "knowledgeNode": {
       return true;
     }
     default: {

@@ -29,6 +29,7 @@ import {
   handIcon,
   frameToolIcon,
   EmbedIcon,
+  brainIcon,
 } from "./icons";
 
 import type {
@@ -147,6 +148,10 @@ export const TOOLS = defineTools({
   bucketfill: {
     icon: bucketFillIcon,
     letterKey: KEYS.B,
+  },
+  knowledgeNode: {
+    icon: brainIcon,
+    fillable: true,
   },
   lasso: {
     icon: LassoIcon,
@@ -323,6 +328,7 @@ export const ArrowToolButton = createToolButton("arrow");
 export const LineToolButton = createToolButton("line");
 export const FreedrawToolButton = createToolButton("freedraw");
 export const TextToolButton = createToolButton("text");
+export const KnowledgeNodeToolButton = createToolButton("knowledgeNode");
 export const ImageToolButton = createToolButton("image");
 export const EraserToolButton = createToolButton("eraser");
 export const FrameToolButton = createToolButton("frame");

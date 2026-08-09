@@ -37,6 +37,7 @@ import {
   isToolButtonDisabled,
   LassoToolButton,
   LineToolButton,
+  KnowledgeNodeToolButton,
   RectangleToolButton,
   SelectionToolButton,
   SelectionToolPopover,
@@ -287,6 +288,7 @@ export const Toolbar = ({
           <FreedrawToolButton {...toolProps} />
         )}
         <TextToolButton {...toolProps} />
+        <KnowledgeNodeToolButton {...toolProps} />
         {UIOptions.tools?.image !== false && <ImageToolButton {...toolProps} />}
         <EraserToolButton {...toolProps} />
 
