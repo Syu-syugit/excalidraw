@@ -1,6 +1,7 @@
 import React from "react";
 
 import { CaptureUpdateAction } from "@excalidraw/element";
+import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
 import { getDefaultAppState } from "../appState";
 import { serializeAsJSON } from "../data/json";
@@ -86,7 +87,9 @@ describe("knowledge node", () => {
     mouse.doubleClickOn(node);
 
     const explanation = screen.getByLabelText("Explanation");
-    fireEvent.change(explanation, {
+    expect(explanation).toHaveFocus();
+    fireEvent.pointerDown(explanation);
+    fireEvent.input(explanation, {
       target: {
         value: "React is a framework for building user interfaces.",
       },
@@ -99,6 +102,21 @@ describe("knowledge node", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByLabelText("Explanation")).toBeNull();
+  });
+
+  it("opens the selected knowledge node explanation with P", () => {
+    const node = seedKnowledgeNode();
+    API.setSelectedElements([node as NonDeletedExcalidrawElement]);
+
+    fireEvent.keyDown(document, { key: "p", code: "KeyP" });
+
+    expect(screen.getByLabelText("Explanation")).toHaveFocus();
+  });
+
+  it("preserves the original P tool shortcut without a selected knowledge node", () => {
+    fireEvent.keyDown(document, { key: "p", code: "KeyP" });
+
+    expect(h.state.activeTool.type).toBe("freedraw");
   });
 
   it("preserves the explanation through JSON serialization and restore", () => {

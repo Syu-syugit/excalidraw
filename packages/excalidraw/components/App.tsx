@@ -5369,6 +5369,26 @@ class App extends React.Component<AppProps, AppState> {
 
         if (
           selectedElements.length === 1 &&
+          isKnowledgeNodeElement(selectedElements[0]) &&
+          event.key === KEYS.P &&
+          !event.ctrlKey &&
+          !event.altKey &&
+          !event.metaKey &&
+          !event.shiftKey
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
+          this.setState({
+            openDialog: {
+              name: "knowledgeNode",
+              sourceElementId: selectedElements[0].id,
+            },
+          });
+          return;
+        }
+
+        if (
+          selectedElements.length === 1 &&
           isImageElement(selectedElements[0]) &&
           event.key === KEYS.ENTER
         ) {

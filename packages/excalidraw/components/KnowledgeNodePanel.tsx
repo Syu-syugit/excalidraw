@@ -23,6 +23,7 @@ export const KnowledgeNodePanel = ({
   onClose,
 }: KnowledgeNodePanelProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const dragStateRef = useRef<{
     pointerId: number;
     pointerX: number;
@@ -57,6 +58,7 @@ export const KnowledgeNodePanel = ({
     const container = panel?.offsetParent as HTMLElement | null;
     if (!panel || !container) {
       setIsPositioned(true);
+      textareaRef.current?.focus();
       return;
     }
 
@@ -67,6 +69,7 @@ export const KnowledgeNodePanel = ({
       }),
     );
     setIsPositioned(true);
+    textareaRef.current?.focus();
   }, []);
 
   const handleHeaderPointerDown = (
@@ -143,9 +146,14 @@ export const KnowledgeNodePanel = ({
           {CloseIcon}
         </button>
       </div>
-      <label className="knowledge-node-panel__content">
+      <label
+        className="knowledge-node-panel__content"
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
+      >
         <span>{t("knowledgeNode.descriptionLabel")}</span>
         <textarea
+          ref={textareaRef}
           value={content}
           placeholder={t("knowledgeNode.descriptionPlaceholder")}
           aria-label={t("knowledgeNode.descriptionLabel")}
@@ -158,6 +166,7 @@ export const KnowledgeNodePanel = ({
             isEditingRef.current = false;
           }}
           onKeyDown={(event) => {
+            event.stopPropagation();
             if (event.key === "Escape") {
               event.preventDefault();
               onClose();
